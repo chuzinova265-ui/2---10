@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Состав чисел до 10 - Игра-тренажер</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px;
+            color: #3a0014;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            color: #8b0000;
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            line-height: 1.2;
+        }
+        
+        .slogan {
+            font-size: 1.1rem;
+            color: #5a0014;
+            text-align: center;
+            margin-bottom: 4px;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+        
+        .instruction {
+            font-size: 1.3rem;
+            color: #8b0000;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 8px 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 3px solid #8b0000;
+        }
+        
+        .stat-item {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #8b0000;
+            white-space: nowrap;
+        }
+        
+        .card {
+            background-color: #8b0000;
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 700px;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(139, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 8px solid #40000a;
+        }
+        
+        .card-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pairs-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .pairs-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .pairs-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        .pairs-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+        }
+        
+        .pair {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 280px;
+        }
+        
+        .number-btn {
+            background-color: #600014;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #40000a, 0 8px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        
+        .number-btn.correct {
+            background-color: #2e7d32 !important;
+            box-shadow: 0 6px 0 #1b5e20, 0 8px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .number-btn.incorrect {
+            background-color: #c62828 !important;
+            box-shadow: 0 6px 0 #8e0000, 0 8px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+            20%, 40%, 60%, 80% { transform: translateX(3px); }
+        }
+        
+        .number-btn.shaking {
+            animation: shake 0.8s ease-in-out infinite;
+        }
+        
+        .select-number {
+            background-color: #40000a;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #300008, 0 8px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+            text-align: center;
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+            padding: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+        
+        .select-number.correct {
+            background-color: #2e7d32 !important;
+            box-shadow: 0 6px 0 #1b5e20, 0 8px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .select-number.incorrect {
+            background-color: #c62828 !important;
+            box-shadow: 0 6px 0 #8e0000, 0 8px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .divider {
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        
+        .feedback {
+            font-size: 1.3rem;
+            color: white;
+            margin-top: 10px;
+            text-align: center;
+            min-height: 40px;
+            font-weight: bold;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .feedback.error {
+            color: #ffcc00;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.5);
+        }
+        
+        .feedback.correct {
+            color: #90ee90;
+            text-shadow: 0 0 5px rgba(144, 238, 144, 0.5);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-next {
+            background-color: #006400;
+            color: white;
+        }
+        
+        .btn-restart {
+            background-color: #00008b;
+            color: white;
+        }
+        
+        .btn-check {
+            background-color: #8b0000;
+            color: white;
+            border: 3px solid white;
+        }
+        
+        .result-screen {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            border: 5px solid #8b0000;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 2.2rem;
+            color: #8b0000;
+            margin-bottom: 15px;
+        }
+        
+        .result-text {
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            color: #3a0014;
+            line-height: 1.4;
+        }
+        
+        .result-score {
+            font-size: 2rem;
+            color: #006400;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: transparent;
+            font-size: 20px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* Адаптивные стили */
+        
+        /* Компьютеры и ноутбуки */
+        @media (min-width: 1025px) {
+            .card {
+                max-width: 800px;
+                min-height: 450px;
+            }
+            
+            .pairs-container {
+                max-height: 250px;
+            }
+        }
+        
+        /* Планшеты (1024px и ниже) */
+        @media (max-width: 1024px) {
+            .card {
+                max-width: 650px;
+                min-height: 400px;
+                padding: 18px;
+            }
+            
+            .card-number {
+                font-size: 3.5rem;
+                margin-bottom: 15px;
+            }
+            
+            .number-btn, .select-number {
+                width: 60px;
+                height: 60px;
+                font-size: 1.6rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .pairs-container {
+                max-height: 200px;
+            }
+        }
+        
+        /* Большинство мобильных устройств (768px и ниже) */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                justify-content: flex-start;
+            }
+            
+            .card {
+                max-width: 95%;
+                min-height: 380px;
+                padding: 15px;
+                border-width: 6px;
+            }
+            
+            .card-number {
+                font-size: 3.2rem;
+                margin-bottom: 12px;
+            }
+            
+            .number-btn, .select-number {
+                width: 55px;
+                height: 55px;
+                font-size: 1.5rem;
+            }
+            
+            .divider {
+                font-size: 1.8rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 5px;
+            }
+            
+            .slogan {
+                font-size: 1rem;
+                margin-bottom: 3px;
+            }
+            
+            .instruction {
+                font-size: 1.2rem;
+                margin-bottom: 10px;
+            }
+            
+            .stats {
+                padding: 6px 12px;
+                margin-bottom: 10px;
+                flex-direction: column;
+                gap: 5px;
+                align-items: center;
+            }
+            
+            .pair {
+                max-width: 250px;
+            }
+            
+            .pairs-container {
+                max-height: 180px;
+                gap: 8px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                font-size: 1.2rem;
+                padding: 8px 16px;
+            }
+            
+            .result-screen {
+                padding: 20px;
+            }
+            
+            .result-title {
+                font-size: 2rem;
+            }
+            
+            .result-text {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Небольшие мобильные устройства (480px и ниже) */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .slogan {
+                font-size: 0.9rem;
+            }
+            
+            .instruction {
+                font-size: 1.1rem;
+            }
+            
+            .card {
+                min-height: 360px;
+                padding: 12px;
+                border-width: 5px;
+            }
+            
+            .card-number {
+                font-size: 3rem;
+            }
+            
+            .number-btn, .select-number {
+                width: 50px;
+                height: 50px;
+                font-size: 1.4rem;
+            }
+            
+            .divider {
+                font-size: 1.6rem;
+            }
+            
+            .pair {
+                max-width: 220px;
+            }
+            
+            .pairs-container {
+                max-height: 170px;
+            }
+            
+            .feedback {
+                font-size: 1.1rem;
+                min-height: 35px;
+            }
+        }
+        
+        /* Очень маленькие экраны (360px и ниже) */
+        @media (max-width: 360px) {
+            .card {
+                min-height: 340px;
+            }
+            
+            .card-number {
+                font-size: 2.8rem;
+            }
+            
+            .number-btn, .select-number {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+            
+            .divider {
+                font-size: 1.5rem;
+            }
+            
+            .pair {
+                max-width: 200px;
+            }
+            
+            .pairs-container {
+                max-height: 160px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .instruction {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Высокие экраны планшетов */
+        @media (min-height: 1000px) and (max-width: 1024px) {
+            body {
+                justify-content: center;
+            }
+            
+            .card {
+                min-height: 500px;
+            }
+            
+            .card-number {
+                font-size: 4rem;
+                margin-bottom: 30px;
+            }
+            
+            .pairs-container {
+                max-height: 280px;
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+            
+            .number-btn, .select-number {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* Горизонтальная ориентация на мобильных устройствах */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 5px;
+                justify-content: flex-start;
+            }
+            
+            .container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                max-width: 100%;
+            }
+            
+            h1, .slogan, .instruction {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .slogan, .instruction {
+                font-size: 0.9rem;
+            }
+            
+            .stats {
+                width: 100%;
+                max-width: 100%;
+                margin-bottom: 10px;
+                padding: 5px 10px;
+            }
+            
+            .card {
+                max-width: 95%;
+                min-height: 280px;
+                flex-direction: row;
+                padding: 10px;
+            }
+            
+            .card-number {
+                margin-right: 20px;
+                margin-bottom: 0;
+                font-size: 2.5rem;
+            }
+            
+            .pairs-container {
+                max-height: 200px;
+                margin-bottom: 0;
+                width: auto;
+            }
+            
+            .pair {
+                max-width: 200px;
+            }
+            
+            .feedback {
+                position: absolute;
+                bottom: 10px;
+                left: 0;
+                right: 0;
+                margin-top: 0;
+                font-size: 1rem;
+            }
+            
+            .controls {
+                position: absolute;
+                bottom: 50px;
+                left: 0;
+                right: 0;
+                justify-content: center;
+            }
+        }
+        
+        /* Улучшение читаемости на всех устройствах */
+        @media (prefers-reduced-motion: reduce) {
+            .number-btn.shaking, .btn, .star {
+                animation: none;
+            }
+            
+            .btn:hover, .number-btn:hover, .select-number:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Состав чисел до 10</h1>
+        <p class="slogan">Считай, решай, побеждай — мир математики открывай!</p>
+        <p class="instruction">Вставь пропущенные числа!</p>
+        
+        <div class="stats">
+            <div class="stat-item">Карточка: <span id="current-card">1</span>/10</div>
+            <div class="stat-item">Верных ответов: <span id="correct-count">0</span></div>
+        </div>
+        
+        <div class="card" id="card">
+            <div class="card-number" id="card-number">5</div>
+            <div class="pairs-container" id="pairs-container">
+                <!-- Пары чисел будут добавляться сюда через JavaScript -->
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="controls">
+                <button class="btn btn-check" id="check-btn">Проверить</button>
+                <button class="btn btn-next" id="next-btn" style="display: none;">Следующее задание</button>
+            </div>
+        </div>
+        
+        <div class="result-screen" id="result-screen">
+            <h2 class="result-title">Игра завершена!</h2>
+            <div class="result-score" id="result-score">Твой результат: из 10 карточек - заданий верно выполнены 0</div>
+            <div class="result-text" id="result-text"></div>
+            <button class="btn btn-restart" id="restart-btn">Начать заново</button>
+        </div>
+    </div>
+    
+    <div class="stars-container" id="stars-container"></div>
+
+    <script>
+        // Данные карточек (число и пары для него)
+        const cardsData = [
+            { number: 2, pairs: [[0, 2], [1, 1], [2, 0]] },
+            { number: 3, pairs: [[0, 3], [1, 2], [2, 1], [3, 0]] },
+            { number: 4, pairs: [[0, 4], [1, 3], [2, 2], [3, 1], [4, 0]] },
+            { number: 5, pairs: [[0, 5], [1, 4], [2, 3], [3, 2], [4, 1], [5, 0]] },
+            { number: 6, pairs: [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]] },
+            { number: 7, pairs: [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]] },
+            { number: 8, pairs: [[0, 8], [1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1], [8, 0]] },
+            { number: 9, pairs: [[0, 9], [1, 8], [2, 7], [3, 6], [4, 5], [5, 4], [6, 3], [7, 2], [8, 1], [9, 0]] },
+            { number: 10, pairs: [[0, 10], [1, 9], [2, 8], [3, 7], [4, 6], [5, 5], [6, 4], [7, 3], [8, 2], [9, 1], [10, 0]] }
+        ];
+        
+        // Переменные игры
+        let currentCardIndex = 0;
+        let shuffledCards = [];
+        let correctAnswers = 0;
+        let firstTryCorrect = 0;
+        let currentAttempts = {};
+        let gameCompleted = false;
+        
+        // DOM элементы
+        const cardElement = document.getElementById('card');
+        const cardNumberElement = document.getElementById('card-number');
+        const pairsContainerElement = document.getElementById('pairs-container');
+        const feedbackElement = document.getElementById('feedback');
+        const checkBtnElement = document.getElementById('check-btn');
+        const nextBtnElement = document.getElementById('next-btn');
+        const restartBtnElement = document.getElementById('restart-btn');
+        const resultScreenElement = document.getElementById('result-screen');
+        const currentCardElement = document.getElementById('current-card');
+        const correctCountElement = document.getElementById('correct-count');
+        const resultScoreElement = document.getElementById('result-score');
+        const resultTextElement = document.getElementById('result-text');
+        const starsContainerElement = document.getElementById('stars-container');
+        
+        // Инициализация игры
+        function initGame() {
+            // Перемешиваем карточки
+            shuffledCards = [...cardsData].sort(() => Math.random() - 0.5);
+            
+            // Обнуляем счетчики
+            currentCardIndex = 0;
+            correctAnswers = 0;
+            firstTryCorrect = 0;
+            currentAttempts = {};
+            gameCompleted = false;
+            
+            // Обновляем интерфейс
+            currentCardElement.textContent = currentCardIndex + 1;
+            correctCountElement.textContent = firstTryCorrect;
+            
+            // Скрываем экран результатов и показываем карточку
+            resultScreenElement.style.display = 'none';
+            cardElement.style.display = 'flex';
+            
+            // Загружаем первую карточку
+            loadCard(currentCardIndex);
+            
+            // Останавливаем анимацию звезд
+            stopStarsAnimation();
+        }
+        
+        // Загрузка карточки
+        function loadCard(cardIndex) {
+            const cardData = shuffledCards[cardIndex];
+            cardNumberElement.textContent = cardData.number;
+            pairsContainerElement.innerHTML = '';
+            
+            // Создаем пары чисел для текущей карточки
+            cardData.pairs.forEach((pair, index) => {
+                // Случайно выбираем, какое число в паре показывать, а какое скрывать
+                const showFirst = Math.random() > 0.5;
+                const hiddenValue = showFirst ? pair[1] : pair[0];
+                const shownValue = showFirst ? pair[0] : pair[1];
+                
+                // Создаем контейнер для пары
+                const pairElement = document.createElement('div');
+                pairElement.className = 'pair';
+                pairElement.dataset.pairIndex = index;
+                
+                // Если показываем первое число
+                if (showFirst) {
+                    // Кнопка с видимым числом
+                    const shownBtn = document.createElement('button');
+                    shownBtn.className = 'number-btn shaking';
+                    shownBtn.textContent = shownValue;
+                    pairElement.appendChild(shownBtn);
+                    
+                    // Знак деления
+                    const divider = document.createElement('span');
+                    divider.className = 'divider';
+                    divider.textContent = '/';
+                    pairElement.appendChild(divider);
+                    
+                    // Выпадающий список для скрытого числа
+                    const select = document.createElement('select');
+                    select.className = 'select-number';
+                    select.id = `pair-${index}`;
+                    select.dataset.correctValue = hiddenValue;
+                    select.dataset.attempts = 0;
+                    
+                    // Добавляем пустую опцию по умолчанию
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.textContent = '';
+                    defaultOption.disabled = true;
+                    defaultOption.selected = true;
+                    defaultOption.hidden = true;
+                    select.appendChild(defaultOption);
+                    
+                    // Добавляем опции от 0 до 10
+                    for (let i = 0; i <= 10; i++) {
+                        const option = document.createElement('option');
+                        option.value = i;
+                        option.textContent = i;
+                        select.appendChild(option);
+                    }
+                    
+                    pairElement.appendChild(select);
+                } else {
+                    // Выпадающий список для скрытого числа
+                    const select = document.createElement('select');
+                    select.className = 'select-number';
+                    select.id = `pair-${index}`;
+                    select.dataset.correctValue = hiddenValue;
+                    select.dataset.attempts = 0;
+                    
+                    // Добавляем пустую опцию по умолчанию
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.textContent = '';
+                    defaultOption.disabled = true;
+                    defaultOption.selected = true;
+                    defaultOption.hidden = true;
+                    select.appendChild(defaultOption);
+                    
+                    // Добавляем опции от 0 до 10
+                    for (let i = 0; i <= 10; i++) {
+                        const option = document.createElement('option');
+                        option.value = i;
+                        option.textContent = i;
+                        select.appendChild(option);
+                    }
+                    
+                    pairElement.appendChild(select);
+                    
+                    // Знак деления
+                    const divider = document.createElement('span');
+                    divider.className = 'divider';
+                    divider.textContent = '/';
+                    pairElement.appendChild(divider);
+                    
+                    // Кнопка с видимым числом
+                    const shownBtn = document.createElement('button');
+                    shownBtn.className = 'number-btn shaking';
+                    shownBtn.textContent = shownValue;
+                    pairElement.appendChild(shownBtn);
+                }
+                
+                pairsContainerElement.appendChild(pairElement);
+            });
+            
+            // Сбрасываем состояние попыток для этой карточки
+            currentAttempts[shuffledCards[currentCardIndex].number] = 0;
+            
+            // Сбрасываем сообщение обратной связи
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            
+            // Скрываем кнопку "Следующее задание" и показываем "Проверить"
+            nextBtnElement.style.display = 'none';
+            checkBtnElement.style.display = 'block';
+            
+            // Добавляем анимацию шевеления кнопкам
+            setTimeout(() => {
+                const numberBtns = document.querySelectorAll('.number-btn');
+                numberBtns.forEach(btn => {
+                    btn.classList.add('shaking');
+                });
+            }, 100);
+        }
+        
+        // Проверка ответов
+        function checkAnswers() {
+            const selects = document.querySelectorAll('.select-number');
+            let allCorrect = true;
+            let cardFirstTry = true;
+            
+            selects.forEach((select) => {
+                const selectedValue = select.value;
+                const correctValue = select.dataset.correctValue;
+                const attempts = parseInt(select.dataset.attempts) || 0;
+                
+                // Проверяем, был ли ответ уже правильным
+                if (select.classList.contains('correct')) {
+                    return;
+                }
+                
+                // Проверяем текущий ответ
+                if (selectedValue === correctValue) {
+                    // Правильный ответ
+                    select.classList.remove('incorrect');
+                    select.classList.add('correct');
+                    
+                    // Если это первая попытка для этого поля
+                    if (attempts === 0) {
+                        select.dataset.firstTryCorrect = 'true';
+                    } else {
+                        cardFirstTry = false;
+                    }
+                    
+                    select.disabled = true;
+                } else {
+                    // Неправильный ответ
+                    allCorrect = false;
+                    
+                    // Увеличиваем счетчик попыток
+                    const newAttempts = attempts + 1;
+                    select.dataset.attempts = newAttempts;
+                    
+                    // Добавляем класс неправильного ответа
+                    select.classList.remove('correct');
+                    select.classList.add('incorrect');
+                    
+                    // Если это первая ошибка
+                    if (newAttempts === 1) {
+                        feedbackElement.textContent = 'Подумай! Попробуй ещё раз!';
+                        feedbackElement.className = 'feedback error';
+                        cardFirstTry = false;
+                    }
+                    // Если это вторая ошибка
+                    else if (newAttempts === 2) {
+                        feedbackElement.textContent = 'Подумай еще! У тебя осталась одна попытка!';
+                        feedbackElement.className = 'feedback error';
+                    }
+                    // Если это третья ошибка (после двух неудачных попыток)
+                    else if (newAttempts >= 3) {
+                        // Показываем правильный ответ
+                        select.value = correctValue;
+                        select.classList.remove('incorrect');
+                        select.classList.add('correct');
+                        select.disabled = true;
+                        
+                        feedbackElement.textContent = `Выучи и запомни состав числа ${cardNumberElement.textContent}!`;
+                        feedbackElement.className = 'feedback error';
+                        
+                        cardFirstTry = false;
+                    }
+                }
+            });
+            
+            // Если все ответы правильные
+            if (allCorrect) {
+                feedbackElement.textContent = 'Отлично! Все верно!';
+                feedbackElement.className = 'feedback correct';
+                
+                // Увеличиваем счетчик правильных ответов, если все были с первой попытки
+                if (cardFirstTry) {
+                    firstTryCorrect++;
+                    correctCountElement.textContent = firstTryCorrect;
+                }
+                
+                // Показываем кнопку "Следующее задание"
+                nextBtnElement.style.display = 'block';
+                checkBtnElement.style.display = 'none';
+                
+                // Увеличиваем общий счетчик правильных ответов
+                correctAnswers++;
+                
+                // Если это последняя карточка, завершаем игру
+                if (currentCardIndex === shuffledCards.length - 1) {
+                    setTimeout(completeGame, 1000);
+                }
+            }
+        }
+        
+        // Переход к следующей карточке
+        function nextCard() {
+            currentCardIndex++;
+            
+            if (currentCardIndex < shuffledCards.length) {
+                currentCardElement.textContent = currentCardIndex + 1;
+                loadCard(currentCardIndex);
+            } else {
+                completeGame();
+            }
+        }
+        
+        // Завершение игры
+        function completeGame() {
+            gameCompleted = true;
+            
+            // Скрываем карточку и показываем экран результатов
+            cardElement.style.display = 'none';
+            resultScreenElement.style.display = 'block';
+            
+            // Обновляем информацию о результате
+            resultScoreElement.textContent = `Твой результат: из 10 карточек - заданий верно выполнены ${firstTryCorrect}`;
+            
+            // Определяем текст результата
+            let resultText = '';
+            if (firstTryCorrect === 10) {
+                resultText = 'Отличный результат! Так держать!';
+            } else if (firstTryCorrect === 9) {
+                resultText = 'Хороший результат, но надо еще поучить!';
+            } else if (firstTryCorrect >= 7 && firstTryCorrect <= 8) {
+                resultText = 'Неплохой результат, но напрягись и выучи!';
+            } else if (firstTryCorrect >= 5 && firstTryCorrect <= 6) {
+                resultText = 'Не ленись! Учи состав чисел до тех пор, пока не запомнишь!';
+            } else {
+                resultText = 'Очень плохо... Заставь себя выучить состав чисел!';
+            }
+            
+            resultTextElement.textContent = resultText;
+            
+            // Запускаем анимацию звезд
+            startStarsAnimation();
+        }
+        
+        // Анимация звезд
+        function startStarsAnimation() {
+            starsContainerElement.innerHTML = '';
+            
+            // Создаем 50 звезд
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = '★';
+                
+                // Случайный цвет
+                const colors = ['#FFD700', '#FFA500', '#FF6347', '#9370DB', '#00BFFF', '#32CD32', '#FF69B4'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                star.style.color = color;
+                
+                // Случайный размер
+                const size = Math.random() * 25 + 12;
+                star.style.fontSize = `${size}px`;
+                
+                // Случайная начальная позиция (центр экрана)
+                star.style.left = '50%';
+                star.style.top = '50%';
+                
+                // Случайное направление и скорость
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 2 + 1;
+                const distance = Math.random() * 300 + 100;
+                
+                // Добавляем звезду в контейнер
+                starsContainerElement.appendChild(star);
+                
+                // Анимация звезды
+                setTimeout(() => {
+                    star.style.transition = `all ${speed}s ease-out`;
+                    star.style.opacity = '0.8';
+                    
+                    // Перемещаем звезду в случайном направлении
+                    const dx = Math.cos(angle) * distance;
+                    const dy = Math.sin(angle) * distance;
+                    
+                    star.style.transform = `translate(${dx}px, ${dy}px)`;
+                    star.style.opacity = '0';
+                }, i * 50);
+            }
+            
+            // Продолжаем анимацию
+            if (gameCompleted) {
+                setTimeout(startStarsAnimation, 3000);
+            }
+        }
+        
+        function stopStarsAnimation() {
+            starsContainerElement.innerHTML = '';
+        }
+        
+        // Обработчики событий
+        checkBtnElement.addEventListener('click', checkAnswers);
+        nextBtnElement.addEventListener('click', nextCard);
+        restartBtnElement.addEventListener('click', initGame);
+        
+        // Инициализация игры при загрузке страницы
+        window.addEventListener('DOMContentLoaded', initGame);
+        
+        // Обработка изменения размера окна для адаптивности
+        window.addEventListener('resize', () => {
+            // Перезапускаем анимацию звезд при изменении размера окна
+            if (gameCompleted) {
+                startStarsAnimation();
+            }
+        });
+    </script>
+</body>
+</html>
